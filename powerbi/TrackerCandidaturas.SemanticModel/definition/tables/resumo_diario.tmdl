@@ -1,0 +1,41 @@
+table resumo_diario
+	lineageTag: resumo-diario
+
+	column data
+		dataType: dateTime
+		formatString: dd/mm/yyyy
+		summarizeBy: none
+		lineageTag: r-data
+		sourceColumn: data
+
+		annotation SummarizationSetBy = Automatic
+
+	column envios_no_dia
+		dataType: int64
+		formatString: #,0
+		summarizeBy: sum
+		lineageTag: r-envios
+		sourceColumn: envios_no_dia
+
+		annotation SummarizationSetBy = Automatic
+
+	column acumulado
+		dataType: int64
+		formatString: #,0
+		summarizeBy: none
+		lineageTag: r-acumulado
+		sourceColumn: acumulado
+
+		annotation SummarizationSetBy = Automatic
+
+	partition resumo_diario = m
+		mode: import
+		source =
+			let
+			    Fonte = Csv.Document(File.Contents(CaminhoDados & "resumo_diario.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+			    Cabecalhos = Table.PromoteHeaders(Fonte, [PromoteAllScalars=true]),
+			    Tipos = Table.TransformColumnTypes(Cabecalhos, {{"data", type date}, {"envios_no_dia", Int64.Type}, {"acumulado", Int64.Type}})
+			in
+			    Tipos
+
+	annotation PBI_ResultType = Table

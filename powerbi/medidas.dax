@@ -1,0 +1,28 @@
+// Medidas DAX do Tracker de Candidaturas
+// As mesmas medidas já estão no modelo semântico (definition/tables/candidaturas.tmdl).
+// Este arquivo serve como referência/cópia caso você prefira criar as medidas manualmente
+// no Power BI Desktop (Modelagem > Nova medida) colando uma a uma.
+
+// Total oficial de envios (inclui as listas parciais de 06-07/12)
+Total Candidaturas = SUM(resumo_diario[envios_no_dia])
+
+// Linhas nominais conhecidas na tabela candidaturas
+Candidaturas Registradas = COUNTROWS(candidaturas)
+
+// Candidaturas nominais marcadas como Avançou
+Avançadas = CALCULATE(COUNTROWS(candidaturas), candidaturas[status] = "Avançou")
+
+// Processos encerrados registrados
+Encerradas = COUNTROWS(encerradas)
+
+// Processos avançados / total oficial de envios
+Taxa de Avanço % = DIVIDE(COUNTROWS(processos_avancados), [Total Candidaturas])
+
+// Envios no dia (use com resumo_diario[data] no eixo)
+Envios no Dia = SUM(resumo_diario[envios_no_dia])
+
+// Acumulado oficial até a data selecionada
+Acumulado = MAX(resumo_diario[acumulado])
+
+// Média das pretensões efetivamente informadas nos formulários
+Pretensão Média = AVERAGE(candidaturas[pretensao_informada])

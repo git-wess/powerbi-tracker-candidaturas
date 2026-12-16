@@ -1,0 +1,122 @@
+table candidaturas
+	lineageTag: candidaturas
+
+	/// Total oficial de envios (resumo_diario), inclui as listas parciais de 06-07/12.
+	measure 'Total Candidaturas' = SUM(resumo_diario[envios_no_dia])
+		formatString: #,0
+		lineageTag: m-total-candidaturas
+
+	/// Linhas nominais conhecidas na tabela candidaturas (167 em 14/12/2026).
+	measure 'Candidaturas Registradas' = COUNTROWS(candidaturas)
+		formatString: #,0
+		lineageTag: m-registradas
+
+	measure 'Avançadas' = CALCULATE(COUNTROWS(candidaturas), candidaturas[status] = "Avançou")
+		formatString: #,0
+		lineageTag: m-avancadas
+
+	measure 'Encerradas' = COUNTROWS(encerradas)
+		formatString: #,0
+		lineageTag: m-encerradas
+
+	measure 'Taxa de Avanço %' = DIVIDE(COUNTROWS(processos_avancados), [Total Candidaturas])
+		formatString: 0.0%
+		lineageTag: m-taxa-avanco
+
+	measure 'Envios no Dia' = SUM(resumo_diario[envios_no_dia])
+		formatString: #,0
+		lineageTag: m-envios-dia
+
+	measure 'Acumulado' = MAX(resumo_diario[acumulado])
+		formatString: #,0
+		lineageTag: m-acumulado
+
+	measure 'Pretensão Média' = AVERAGE(candidaturas[pretensao_informada])
+		formatString: "R$"\ #,0
+		lineageTag: m-pretensao-media
+
+	column data_envio
+		dataType: dateTime
+		formatString: dd/mm/yyyy
+		summarizeBy: none
+		lineageTag: c-data-envio
+		sourceColumn: data_envio
+
+		annotation SummarizationSetBy = Automatic
+
+	column empresa
+		dataType: string
+		summarizeBy: none
+		lineageTag: c-empresa
+		sourceColumn: empresa
+
+		annotation SummarizationSetBy = Automatic
+
+	column cargo
+		dataType: string
+		summarizeBy: none
+		lineageTag: c-cargo
+		sourceColumn: cargo
+
+		annotation SummarizationSetBy = Automatic
+
+	column nivel
+		dataType: string
+		summarizeBy: none
+		lineageTag: c-nivel
+		sourceColumn: nivel
+
+		annotation SummarizationSetBy = Automatic
+
+	column canal
+		dataType: string
+		summarizeBy: none
+		lineageTag: c-canal
+		sourceColumn: canal
+
+		annotation SummarizationSetBy = Automatic
+
+	column modelo
+		dataType: string
+		summarizeBy: none
+		lineageTag: c-modelo
+		sourceColumn: modelo
+
+		annotation SummarizationSetBy = Automatic
+
+	column pretensao_informada
+		dataType: double
+		formatString: "R$"\ #,0
+		summarizeBy: average
+		lineageTag: c-pretensao
+		sourceColumn: pretensao_informada
+
+		annotation SummarizationSetBy = Automatic
+
+	column status
+		dataType: string
+		summarizeBy: none
+		lineageTag: c-status
+		sourceColumn: status
+
+		annotation SummarizationSetBy = Automatic
+
+	column observacao
+		dataType: string
+		summarizeBy: none
+		lineageTag: c-observacao
+		sourceColumn: observacao
+
+		annotation SummarizationSetBy = Automatic
+
+	partition candidaturas = m
+		mode: import
+		source =
+			let
+			    Fonte = Csv.Document(File.Contents(CaminhoDados & "candidaturas.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+			    Cabecalhos = Table.PromoteHeaders(Fonte, [PromoteAllScalars=true]),
+			    Tipos = Table.TransformColumnTypes(Cabecalhos, {{"data_envio", type date}, {"empresa", type text}, {"cargo", type text}, {"nivel", type text}, {"canal", type text}, {"modelo", type text}, {"pretensao_informada", type number}, {"status", type text}, {"observacao", type text}})
+			in
+			    Tipos
+
+	annotation PBI_ResultType = Table

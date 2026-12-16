@@ -1,0 +1,71 @@
+table processos_avancados
+	lineageTag: processos-avancados
+
+	column empresa
+		dataType: string
+		summarizeBy: none
+		lineageTag: p-empresa
+		sourceColumn: empresa
+
+		annotation SummarizationSetBy = Automatic
+
+	column cargo
+		dataType: string
+		summarizeBy: none
+		lineageTag: p-cargo
+		sourceColumn: cargo
+
+		annotation SummarizationSetBy = Automatic
+
+	column canal
+		dataType: string
+		summarizeBy: none
+		lineageTag: p-canal
+		sourceColumn: canal
+
+		annotation SummarizationSetBy = Automatic
+
+	column etapa_atual
+		dataType: string
+		summarizeBy: none
+		lineageTag: p-etapa
+		sourceColumn: etapa_atual
+
+		annotation SummarizationSetBy = Automatic
+
+	column proxima_etapa
+		dataType: string
+		summarizeBy: none
+		lineageTag: p-proxima
+		sourceColumn: proxima_etapa
+
+		annotation SummarizationSetBy = Automatic
+
+	column ultima_movimentacao
+		dataType: dateTime
+		formatString: dd/mm/yyyy
+		summarizeBy: none
+		lineageTag: p-movimentacao
+		sourceColumn: ultima_movimentacao
+
+		annotation SummarizationSetBy = Automatic
+
+	column observacao
+		dataType: string
+		summarizeBy: none
+		lineageTag: p-observacao
+		sourceColumn: observacao
+
+		annotation SummarizationSetBy = Automatic
+
+	partition processos_avancados = m
+		mode: import
+		source =
+			let
+			    Fonte = Csv.Document(File.Contents(CaminhoDados & "processos_avancados.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+			    Cabecalhos = Table.PromoteHeaders(Fonte, [PromoteAllScalars=true]),
+			    Tipos = Table.TransformColumnTypes(Cabecalhos, {{"empresa", type text}, {"cargo", type text}, {"canal", type text}, {"etapa_atual", type text}, {"proxima_etapa", type text}, {"ultima_movimentacao", type date}, {"observacao", type text}})
+			in
+			    Tipos
+
+	annotation PBI_ResultType = Table
